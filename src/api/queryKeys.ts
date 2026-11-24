@@ -65,8 +65,6 @@ export const queryKeys = {
    */
   coachProfile: ['coachProfile'] as const,
   coachPremium: ['coachPremium'] as const,
-  coachPremiumPlans: ['coachPremiumPlans'] as const,
-  coachPremiumHistory: ['coachPremiumHistory'] as const,
   coachProfileFull: ['coachProfileFull'] as const,
   storeUpdate: ['storeUpdate'] as const,
   notifications: ['notifications', 'list'] as const,

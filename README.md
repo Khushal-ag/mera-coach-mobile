@@ -101,7 +101,7 @@ The mobile app for [mera-coach.com][website]. Android first, iOS later.
 
 1. **Explore and find** — Open the app as a visitor. Home is a marketing hero, then explore: a banner, coach categories from the API, features, and Check Your BMI. Find a Coach filters by search, city and rating.
 2. **Reach out** — Send an enquiry from a coach's public page, or a BMI lead from Check Your BMI. Open WhatsApp when a mobile number is available. Side arrows on a profile move between coaches in the browse list.
-3. **Coach sign-in** — Register, or sign in with your login id and password, and land on the Dashboard.
+3. **Coach sign-in** — Sign in with your login id and password and land on the Dashboard. Accounts are created on the website, after payment.
 4. **Run the practice** — The signed-in tabs are Dashboard, Packages, Posts and Profile. The Dashboard tracks clients, enquiry leads and due checkups. Add a client to start an assessment. The bell on the Dashboard opens the notification list.
 5. **Assess and deliver** — Body stats, lifestyle, goals, BMI, then a multi-meal diet. Share the BMI report and diet plan as PDFs. Ask for feedback by SMS; the link opens the website.
 6. **Shape the listing** — Packages and Posts open a list first. A package picks a product brand and products from the database; the coach sets each price and the total, and a switch shows or hides it on the public profile. A post picks a category (Gallery, Workshop & Event or Client Success), adds a photo or video, and is saved to the API. Client Success also needs a client and consent. Videos play inside the app.
@@ -110,27 +110,27 @@ The mobile app for [mera-coach.com][website]. Android first, iOS later.
 
 ## Features
 
-| Area                      | What you get                                                                                                                                                                                                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Discovery**             | Public home · categories from the API · Check Your BMI · Find a Coach (city, rating, search) without signing in                                                                                                                                                          |
-| **Practice hub**          | Dashboard, Packages, Posts and Profile tabs · clients, leads, due checkups · tips video carousel                                                                                                                                                                         |
-| **Assessment & delivery** | Add-client wizard · BMI report with history · multi-meal diet plan · PDF download and share · feedback SMS                                                                                                                                                               |
-| **Public presence**       | One coach photo and arrows through the browse list · packages, gallery, events and success stories · enquiry and BMI leads · WhatsApp                                                                                                                                    |
-| **Notifications**         | Push reminders for leads, check-ups, packages, events, gallery, feedback and plan expiry · a notification list with an unread badge: each alert shows a short preview, a tap expands it and marks it read, and a button opens the matching screen · four on/off switches |
-| **Account**               | Register and sign in · password change · privacy and terms · in-app update prompt · support at `hello@mera-coach.com`                                                                                                                                                    |
+| Area                      | What you get                                                                                                                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Discovery**             | Public home · categories from the API · Check Your BMI · Find a Coach (city, rating, search) without signing in                                                                                                                                               |
+| **Practice hub**          | Dashboard, Packages, Posts and Profile tabs · clients, leads, due checkups · tips video carousel                                                                                                                                                              |
+| **Assessment & delivery** | Add-client wizard · BMI report with history · multi-meal diet plan · PDF download and share · feedback SMS                                                                                                                                                    |
+| **Public presence**       | One coach photo and arrows through the browse list · packages, gallery, events and success stories · enquiry and BMI leads · WhatsApp                                                                                                                         |
+| **Notifications**         | Push reminders for leads, check-ups, packages, events, gallery, and feedback · a notification list with an unread badge: each alert shows a short preview, a tap expands it and marks it read, and a button opens the matching screen · three on/off switches |
+| **Account**               | Sign in · password change · privacy and terms · in-app update prompt · support at `hello@mera-coach.com`                                                                                                                                                      |
 
 ---
 
 ## Plans and the client limit
 
-One switch, `EXPO_PUBLIC_SUBSCRIPTION_REQUIRED`, decides how the app treats subscriptions:
+Payment and signup happen only on the website. The app has no signup, no payment screen and no link to pay. The API decides how plan validity is treated (`AppSettings:SubscriptionRequired`); the app has no switch of its own and reads the setting from the API, so app and website always agree:
 
-| Setting                             | What coaches see                                                                                                                            |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Off** (`no`, `false`, `0`, unset) | No subscription, validity or payment screens. Every coach can add up to **10 clients**; at 10 the app explains the limit and offers support |
-| **On** (`yes`, `true`, `1`)         | The paid flow: validity shown, Pay Now opens the website checkout, and unpaid coaches cannot add clients                                    |
+| API setting | What coaches see                                                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Off**     | No validity shown. Every coach can add up to **10 clients**; at 10 the app explains the limit and offers support                                  |
+| **On**      | Validity shown on the Dashboard. A coach whose plan has ended cannot add clients and sees "Your plan has ended. Renew on the Mera Coach website." |
 
-The 10-client limit is checked in the app only; the API does not enforce it. Whether the app may send a coach to the website to pay is a separate switch, `EXPO_PUBLIC_EXTERNAL_PAYMENT_PLATFORMS` (see below). Store billing rules differ by platform, so check them before you turn payments on.
+The 10-client limit is checked in the app only; the API does not enforce it.
 
 ---
 
@@ -187,7 +187,7 @@ flowchart LR
     PublicPage --> Leads[Enquiry / BMI lead]
   end
   subgraph coaches [Coaches]
-    Auth[Login / Register] --> Tabs["Dashboard · Packages · Posts · Profile"]
+    Auth[Login] --> Tabs["Dashboard · Packages · Posts · Profile"]
     Tabs --> Clients
     Tabs --> Listing["Packages · Posts lists"]
     Clients --> Assess[Assessment · BMI · Diet · PDF]
@@ -230,15 +230,12 @@ cp .env.example .env   # set EXPO_PUBLIC_API_BASE_URL
 bun start              # then i / a / scan the Expo Go QR
 ```
 
-| Variable                                 | Required | Purpose                                                                                                                       |
-| ---------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_API_BASE_URL`               | Yes      | API origin. Photos, videos and PDFs come from the same host. Must not be localhost for store or GitHub builds                 |
-| `EXPO_PUBLIC_WEB_BASE_URL`               | No       | Website used for feedback SMS links (default `https://mera-coach.com`)                                                        |
-| `EXPO_PUBLIC_PAYMENT_URL`                | No       | Pay Now checkout (default `{WEB_BASE_URL}/premium`; the coach id is added)                                                    |
-| `EXPO_PUBLIC_PRIVACY_POLICY_URL`         | No       | Hosted privacy policy for store listings (default `{WEB_BASE_URL}/privacy`)                                                   |
-| `EXPO_PUBLIC_SUBSCRIPTION_REQUIRED`      | No       | The plans switch described above                                                                                              |
-| `EXPO_PUBLIC_EXTERNAL_PAYMENT_PLATFORMS` | No       | Platforms that may open the website to pay: `ios`, `android`, `ios,android` or `none`. Blank means Android only               |
-| `EXPO_PUBLIC_YOUTUBE_CHANNEL_ID`         | Yes*     | UC channel id (or `@handle`) for the dashboard tips carousel. Loaded directly from YouTube (RSS, then channel `/videos` HTML) |
+| Variable                         | Required | Purpose                                                                                                                       |
+| -------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_BASE_URL`       | Yes      | API origin. Photos, videos and PDFs come from the same host. Must not be localhost for store or GitHub builds                 |
+| `EXPO_PUBLIC_WEB_BASE_URL`       | No       | Website used for feedback SMS links (default `https://mera-coach.com`)                                                        |
+| `EXPO_PUBLIC_PRIVACY_POLICY_URL` | No       | Hosted privacy policy for store listings (default `{WEB_BASE_URL}/privacy`)                                                   |
+| `EXPO_PUBLIC_YOUTUBE_CHANNEL_ID` | Yes*     | UC channel id (or `@handle`) for the dashboard tips carousel. Loaded directly from YouTube (RSS, then channel `/videos` HTML) |
 
 Never commit real `.env` values. Everything prefixed `EXPO_PUBLIC_` is readable from the built app, so it must never hold a secret.
 

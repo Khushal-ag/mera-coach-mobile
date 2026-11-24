@@ -9,7 +9,7 @@ import {
   headingFont,
 } from '../../constants/theme';
 
-/** Shared typography + field chrome for Login, Register, Forgot Password. */
+/** Shared typography + field chrome for Login and Forgot Password. */
 export const authFormStyles = StyleSheet.create({
   form: {
     width: AuthLayout.formWidthPct,

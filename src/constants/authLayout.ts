@@ -1,7 +1,7 @@
 import { Spacing } from './theme';
 
 /**
- * Shared auth form scale for Login, Register, and Forgot Password.
+ * Shared auth form scale for Login and Forgot Password.
  * One product chrome — not per-screen magic numbers.
  */
 export const AuthLayout = {

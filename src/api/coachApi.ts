@@ -3,14 +3,7 @@ import { getCoachTypeStyle } from '../data/coachTypeStyles';
 import { readCoachMediaFields } from '../utils/coachMediaFields';
 import { pickCoachCreatedAt } from '../utils/experience';
 import { fontAwesomeToIonicon } from '../utils/fontAwesomeToIonicon';
-import {
-  mapPaymentHistory,
-  mapPremiumCatalog,
-  mapPremiumOffer,
-  type PaymentHistoryItem,
-  type PremiumCatalog,
-  type PremiumOffer,
-} from '../utils/premiumOffer';
+import { mapPremiumOffer, readFlag, type PremiumOffer } from '../utils/premiumOffer';
 import type { Coach, CoachCategory } from '../types/models';
 import { fetchMasterItems, type MasterOption } from './masterApi';
 
@@ -33,20 +26,6 @@ export async function getCoachCategories(context?: {
       description: item.description,
     };
   });
-}
-
-interface RegisterCoachParams {
-  coachName: string;
-  coachTypeCode?: string;
-  mobile: string;
-  email: string;
-  /** Optional referrer mobile — send only when non-empty. */
-  referrerMobile?: string;
-}
-
-/** Credentials are emailed by the API — the app never reads the response body. */
-export async function registerCoach(params: RegisterCoachParams): Promise<void> {
-  await apiPost('/Coach/save', params);
 }
 
 interface CoachPublicListParams {
@@ -138,6 +117,7 @@ function mapPublicCoach(raw: RawPublicCoach): Coach {
     tags: splitServiceNames(raw.serviceNames),
     clients: raw.happyClientCount ?? 0,
     validUpto: String(bag.validUpto ?? bag.ValidUpto ?? '').trim() || undefined,
+    subscriptionRequired: readFlag(bag.subscriptionRequired ?? bag.SubscriptionRequired),
     urlFriendlyName: String(bag.urlFriendlyName ?? bag.UrlFriendlyName ?? '').trim() || undefined,
     createdAt: pickCoachCreatedAt(raw as unknown as Record<string, unknown>),
     logoUrl: media.logoUrl,
@@ -377,22 +357,13 @@ export async function getCoachProfileFull(): Promise<CoachProfileFull> {
   };
 }
 
-/** Signed-in coach: paid flag, the app plan, and one suggested promo (or none). */
+/** Signed-in coach: whether subscriptions are on and, if so, whether their plan is running. Used only to gate Add Client. */
 export async function getCoachPremiumOffer(signal?: AbortSignal): Promise<PremiumOffer> {
   const raw = await apiFetch<unknown>('/Coach/premium', { signal });
   if (raw == null || typeof raw !== 'object') {
     throw new ApiError('Premium plan could not be loaded.', 204);
   }
   return mapPremiumOffer(raw);
-}
-
-/** Every active subscription plan and the suggested promo. Prices come from the API. */
-export async function getCoachPremiumPlans(signal?: AbortSignal): Promise<PremiumCatalog> {
-  const raw = await apiFetch<unknown>('/Coach/premium-plans', { signal });
-  if (raw == null || typeof raw !== 'object') {
-    throw new ApiError('Premium plans could not be loaded.', 204);
-  }
-  return mapPremiumCatalog(raw);
 }
 
 interface CoachEnquiryParams {
@@ -477,21 +448,4 @@ export async function changePassword(params: ChangePasswordParams): Promise<void
     currentPassword: params.currentPassword,
     newPassword: params.newPassword,
   });
-}
-
-/** The signed-in coach's paid orders, newest first. */
-export async function getCoachPaymentHistory(signal?: AbortSignal): Promise<PaymentHistoryItem[]> {
-  const raw = await apiFetch<unknown>('/Coach/premium-history', { signal });
-  return mapPaymentHistory(raw);
-}
-
-/** Cancel the plan lined up next (one that has not started). The payment is refunded in full. */
-export async function cancelUpcomingPlan(): Promise<{ planName: string; refundAmount: number }> {
-  const raw = await apiPost<unknown>('/Coach/premium-cancel-upcoming');
-  const bag = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  const amount = Number(bag.refundAmount ?? bag.RefundAmount);
-  return {
-    planName: String(bag.planName ?? bag.PlanName ?? ''),
-    refundAmount: Number.isFinite(amount) && amount > 0 ? amount : 0,
-  };
 }

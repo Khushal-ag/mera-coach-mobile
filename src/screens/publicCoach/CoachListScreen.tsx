@@ -36,7 +36,6 @@ import {
 import { getCoachCategories, getCoachPublicCities, getCoachPublicList } from '../../api/coachApi';
 import { MASTER_STALE_MS } from '../../api/queryClient';
 import { queryKeys } from '../../api/queryKeys';
-import { useAuthState } from '../../auth/useAuthState';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useQueriesRefreshControl, refreshControlTheme } from '../../hooks/useRefreshControl';
 import CategoryIcon from '../../components/CategoryIcon';
@@ -260,7 +259,6 @@ const TopRatedCompactCard = React.memo(function TopRatedCompactCard({
 export default function CoachListScreen({ navigation, route }: RootScreenProps<'CoachList'>) {
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
-  const signedIn = useAuthState() === 'signedIn';
   const queryClient = useQueryClient();
   const listRef = useRef<FlatList<Coach>>(null);
 
@@ -438,14 +436,6 @@ export default function CoachListScreen({ navigation, route }: RootScreenProps<'
       sortBy,
     ],
   );
-
-  const onGetStarted = () => {
-    if (signedIn) {
-      navigation.navigate('Main');
-      return;
-    }
-    navigation.navigate('Register');
-  };
 
   // Top Rated sits above the coach list, so "View All" clears the filters, ranks by rating, and jumps down to
   // the full list. Scrolling to the top would do nothing here.
@@ -684,27 +674,6 @@ export default function CoachListScreen({ navigation, route }: RootScreenProps<'
           alwaysShow
         />
       ) : null}
-
-      <View style={styles.ctaBanner}>
-        <View style={styles.ctaIcon}>
-          <Ionicons name="person-outline" size={IconSize.lg} color={Colors.white} />
-        </View>
-        <View style={styles.ctaCopy}>
-          <Text style={styles.ctaTitle}>Become a Coach</Text>
-          <Text style={styles.ctaSubtitle}>
-            List your profile and get enquiries from people searching for a coach
-          </Text>
-        </View>
-        <TouchableOpacity
-          style={styles.ctaBtn}
-          onPress={onGetStarted}
-          activeOpacity={PressOpacity.default}
-          accessibilityRole="button"
-          accessibilityLabel={signedIn ? 'Go to Dashboard' : 'Get Started Free'}
-        >
-          <Text style={styles.ctaBtnText}>Get Started Free {'>'}</Text>
-        </TouchableOpacity>
-      </View>
     </>
   );
 
@@ -1136,52 +1105,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   topRatedEmpty: { marginBottom: Spacing.md },
-  ctaBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    backgroundColor: Colors.secondaryDark,
-    borderRadius: Radius.md,
-    padding: Spacing.md,
-    marginTop: Spacing.sm,
-    ...Shadow.md,
-  },
-  ctaIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: Radius.sm,
-    borderWidth: 1.5,
-    borderColor: Colors.brandMeraOnDark,
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ctaCopy: { flex: 1, minWidth: 0 },
-  ctaTitle: {
-    color: Colors.white,
-    fontSize: 15,
-    fontFamily: headingFont.bold,
-  },
-  ctaSubtitle: {
-    color: Colors.onDarkCaption,
-    fontFamily: FontFamily.regular,
-    fontSize: 11,
-    marginTop: 2,
-    lineHeight: 15,
-  },
-  ctaBtn: {
-    backgroundColor: Colors.primary,
-    borderRadius: Radius.pill,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: Spacing.xs + 2,
-    maxWidth: 128,
-  },
-  ctaBtnText: {
-    color: Colors.white,
-    fontSize: 11,
-    fontFamily: FontFamily.bold,
-    textAlign: 'center',
-  },
   backdrop: { flex: 1, backgroundColor: Colors.scrim, justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: Colors.white,

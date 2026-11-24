@@ -57,12 +57,8 @@ function MarketingPage({
     Math.max(100, headY - (insets.top + Spacing.sm) - Spacing.sm),
   );
 
-  const onGetStarted = () => {
-    if (signedIn) {
-      navigation.navigate('Main');
-      return;
-    }
-    navigation.navigate('Register');
+  const onSignIn = () => {
+    navigation.navigate(signedIn ? 'Main' : 'Login');
   };
 
   return (
@@ -116,16 +112,16 @@ function MarketingPage({
 
         <Pressable
           style={({ pressed }) => [styles.ctaPrimary, pressed && styles.ctaPressed]}
-          onPress={onGetStarted}
+          onPress={onSignIn}
           accessibilityRole="button"
-          accessibilityLabel={signedIn ? 'Go to Dashboard' : 'Get Started as a coach'}
+          accessibilityLabel={signedIn ? 'Go to Dashboard' : 'Sign in as a coach'}
         >
           <View style={styles.leadingIconCircle}>
             <Ionicons name="person" size={IconSize.md} color={Colors.white} />
           </View>
           <View style={styles.ctaDivider} />
           <View style={styles.ctaLabelStack}>
-            <Text style={styles.ctaPrimaryTitle}>{signedIn ? 'Dashboard' : 'Get Started'}</Text>
+            <Text style={styles.ctaPrimaryTitle}>{signedIn ? 'Dashboard' : 'Sign In'}</Text>
             {signedIn ? null : <Text style={styles.ctaPrimarySub}>as a coach</Text>}
           </View>
           <View style={styles.arrowCircle}>

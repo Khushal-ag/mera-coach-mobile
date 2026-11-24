@@ -10,7 +10,6 @@ import PublicBmiScreen from '../screens/home/PublicBmiScreen';
 import CoachListScreen from '../screens/publicCoach/CoachListScreen';
 import CoachPublicProfileScreen from '../screens/publicCoach/CoachPublicProfileScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
-import RegisterScreen from '../screens/auth/RegisterScreen';
 import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
 import MainTabNavigator from './MainTabNavigator';
 
@@ -49,7 +48,6 @@ export default function AppNavigator() {
         <>
           {publicScreens}
           <Stack.Screen name="Login" component={LoginScreen} />
-          <Stack.Screen name="Register" component={RegisterScreen} />
           <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
         </>
       )}

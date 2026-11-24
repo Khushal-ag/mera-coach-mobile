@@ -2,7 +2,7 @@ import { apiFetch, apiGet, apiPost, apiPut } from './client';
 import { num, text } from './parse';
 
 /** The four groups a coach can switch on or off. */
-export type NotificationGroup = 'LEADS_CLIENTS' | 'BUSINESS' | 'SUBSCRIPTION' | 'FEEDBACK';
+export type NotificationGroup = 'LEADS_CLIENTS' | 'BUSINESS' | 'FEEDBACK';
 
 export interface AppNotification {
   id: number;

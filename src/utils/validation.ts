@@ -393,33 +393,6 @@ export function passwordPolicyError(value: string): string | null {
   return /[A-Za-z]/.test(value) && /\d/.test(value) ? null : PASSWORD_RULE;
 }
 
-export function validateCoachRegister(fields: {
-  name: string;
-  category: string;
-  mobile: string;
-  email: string;
-  referralMobile?: string;
-}): FormValidationResult {
-  const errors: FieldErrorMap = {};
-  putError(errors, 'name', validateRequired(fields.name, 'Coach name'));
-  if (!fields.category.trim()) errors.category = 'Coach category is required.';
-  putError(errors, 'mobile', validateMobile(fields.mobile));
-  putError(errors, 'email', validateEmail(fields.email));
-
-  const referral = (fields.referralMobile ?? '').trim();
-  if (referral) {
-    putError(errors, 'referralMobile', validateMobile(referral, false));
-    if (
-      !errors.referralMobile &&
-      stripNonDigits(referral) === stripNonDigits(fields.mobile) &&
-      stripNonDigits(referral).length === 10
-    ) {
-      errors.referralMobile = 'Referral mobile cannot be the same as your mobile number.';
-    }
-  }
-  return resultFromErrors(errors);
-}
-
 export function validateLogin(fields: { email: string; password: string }): FormValidationResult {
   const errors: FieldErrorMap = {};
   if (!fields.email.trim()) errors.email = 'Email or mobile is required.';

@@ -8,13 +8,16 @@ import { createBlankProfile } from '../../data/clientProfiles';
 import { queryKeys } from '../../api/queryKeys';
 import { getCoachPremiumOffer } from '../../api/coachApi';
 import { getCurrentCoachCode } from '../../auth/session';
-import { isSubscriptionRequired } from '../../config/appConfig';
 import { Colors, ScreenPad, Spacing } from '../../constants/theme';
 import FormErrorBanner from '../../components/FormErrorBanner';
 import WaveScreenHeader from '../../components/WaveScreenHeader';
 import type { ClientsStackScreenProps } from '../../types/navigation';
 import { navigateBack } from '../../utils/navigationBack';
-import { resolveAddClientAccess, subscriptionCheckErrorMessage } from '../../utils/premiumOffer';
+import {
+  PLAN_ENDED_MESSAGE,
+  resolveAddClientAccess,
+  subscriptionCheckErrorMessage,
+} from '../../utils/premiumOffer';
 
 export default function AddClientScreen({
   navigation,
@@ -22,12 +25,11 @@ export default function AddClientScreen({
 }: ClientsStackScreenProps<'AddClient'>) {
   const queryClient = useQueryClient();
   const returnTo = route.params?.returnTo;
-  const [allowed, setAllowed] = useState(() => !isSubscriptionRequired());
+  const [allowed, setAllowed] = useState(false);
   const [gateError, setGateError] = useState<string | null>(null);
   const [saved, setSaved] = useState<AssessmentCompleteResult | null>(null);
 
   useEffect(() => {
-    if (!isSubscriptionRequired()) return;
     let live = true;
     queryClient
       .fetchQuery({
@@ -37,8 +39,11 @@ export default function AddClientScreen({
       })
       .then(offer => {
         if (!live) return;
-        if (resolveAddClientAccess(true, offer.isPaid) === 'wizard') setAllowed(true);
-        else navigation.replace('Premium', { returnTo });
+        if (resolveAddClientAccess(offer.subscriptionRequired, offer.isPaid) === 'wizard') {
+          setAllowed(true);
+        } else {
+          setGateError(PLAN_ENDED_MESSAGE);
+        }
       })
       .catch(err => {
         if (!live) return;

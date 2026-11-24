@@ -28,8 +28,7 @@ import FormErrorBanner from '../../components/FormErrorBanner';
 import ReloadState from '../../components/ReloadState';
 import WaveScreenHeader from '../../components/WaveScreenHeader';
 import ProfileCompletionCard from '../../components/profile/ProfileCompletionCard';
-import SubscriptionStatusCard from '../../components/profile/SubscriptionStatusCard';
-import { APP_DISPLAY_NAME, isSubscriptionRequired } from '../../config/appConfig';
+import { APP_DISPLAY_NAME } from '../../config/appConfig';
 import { APP_VERSION } from '../../config/appVersion';
 import { openAccountDeletionEmail, openSupportEmail } from '../../utils/support';
 import { formatExperienceDisplay } from '../../utils/experience';
@@ -39,11 +38,10 @@ import { shareCoachPublicProfile } from '../../utils/sharePublicProfile';
 import { refreshControlTheme, useQueriesRefreshControl } from '../../hooks/useRefreshControl';
 import { getCurrentCoachCode } from '../../auth/session';
 import { logoutLocal } from '../../auth/logout';
-import { getCoachPremiumOffer, getCoachProfile, getCoachProfileFull } from '../../api/coachApi';
+import { getCoachProfile, getCoachProfileFull } from '../../api/coachApi';
 import { getClientList } from '../../api/clientApi';
 import { queryKeys } from '../../api/queryKeys';
 import { getErrorMessage } from '../../api/client';
-import { subscriptionCheckErrorMessage } from '../../utils/premiumOffer';
 import type { ProfileStackParamList, ProfileStackScreenProps } from '../../types/navigation';
 import type { IoniconName } from '../../types/icons';
 import { navigateToDashboard } from '../../utils/navigationBack';
@@ -160,15 +158,6 @@ export default function CoachProfileScreen({ navigation }: ProfileStackScreenPro
     queryKey: queryKeys.clientList(getCurrentCoachCode()),
     queryFn: () => getClientList(),
   });
-  const premiumRequired = isSubscriptionRequired();
-  const premiumQuery = useQuery({
-    queryKey: queryKeys.coachPremium,
-    queryFn: ({ signal }) => getCoachPremiumOffer(signal),
-    staleTime: 0,
-    refetchOnWindowFocus: true,
-  });
-  // With the subscription limit off there is nothing to pay for, so the card (and its validity) stays hidden.
-  const showSubscription = premiumRequired;
   const profile = profileQuery.data;
   const profileCompletion = useMemo(
     () => (profileFullQuery.data ? getProfileCompletion(profileFullQuery.data) : null),
@@ -179,7 +168,6 @@ export default function CoachProfileScreen({ navigation }: ProfileStackScreenPro
     profileQuery,
     profileFullQuery,
     clientsQuery,
-    premiumQuery,
   ]);
 
   // Only shown with no cached profile — a background refetch failure leaves stale data as-is.
@@ -280,20 +268,6 @@ export default function CoachProfileScreen({ navigation }: ProfileStackScreenPro
         return;
     }
   };
-
-  const openSubscription = () => {
-    navigation.navigate('Dashboard', {
-      screen: 'Premium',
-      params: {
-        returnTo: { name: 'Profile', params: { screen: 'ProfileHome' } },
-      },
-    });
-  };
-
-  const subscriptionError =
-    premiumQuery.isError && !premiumQuery.data
-      ? subscriptionCheckErrorMessage(premiumQuery.error)
-      : null;
 
   return (
     <View style={styles.container}>
@@ -411,22 +385,6 @@ export default function CoachProfileScreen({ navigation }: ProfileStackScreenPro
             ) : null}
           </>
         )}
-
-        {showSubscription ? (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Subscription</Text>
-            <View style={styles.underline} />
-            <SubscriptionStatusCard
-              subscription={premiumQuery.data?.subscription ?? null}
-              loading={premiumQuery.isPending}
-              errorMessage={subscriptionError}
-              retrying={premiumQuery.isFetching}
-              onRetry={() => void premiumQuery.refetch()}
-              subscriptionRequired={premiumRequired}
-              onManage={openSubscription}
-            />
-          </View>
-        ) : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Public profile</Text>

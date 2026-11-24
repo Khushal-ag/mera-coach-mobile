@@ -10,7 +10,6 @@ import {
   validateClientPersonalProfile,
   validateClientLifestyleProfile,
   validateLogin,
-  validateCoachRegister,
   passwordPolicyError,
   buildValidationBanner,
   firstPersonalProfileErrorField,
@@ -286,42 +285,12 @@ describe('validateClientLifestyleProfile', () => {
   });
 });
 
-describe('validateLogin / validateCoachRegister', () => {
+describe('validateLogin', () => {
   it('collects both login errors', () => {
     const result = validateLogin({ email: '', password: '' });
     expect(result.ok).toBe(false);
     expect(result.errors.email).toBeTruthy();
     expect(result.errors.password).toBeTruthy();
-  });
-
-  it('collects all register errors', () => {
-    const result = validateCoachRegister({ name: '', category: '', mobile: '', email: '' });
-    expect(result.ok).toBe(false);
-    expect(Object.keys(result.errors).sort()).toEqual(
-      ['category', 'email', 'mobile', 'name'].sort(),
-    );
-  });
-
-  it('allows empty referral and rejects same-as-self mobile', () => {
-    expect(
-      validateCoachRegister({
-        name: 'Coach',
-        category: 'Yoga',
-        mobile: '9876543210',
-        email: 'a@b.com',
-        referralMobile: '',
-      }).ok,
-    ).toBe(true);
-
-    const same = validateCoachRegister({
-      name: 'Coach',
-      category: 'Yoga',
-      mobile: '9876543210',
-      email: 'a@b.com',
-      referralMobile: '9876543210',
-    });
-    expect(same.ok).toBe(false);
-    expect(same.errors.referralMobile).toMatch(/same as your mobile/i);
   });
 });
 

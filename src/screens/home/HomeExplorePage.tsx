@@ -67,15 +67,6 @@ type Props = {
 };
 
 function openCoachFeature(navigation: Nav, signedIn: boolean, target: ExploreFeatureTarget) {
-  if (target.kind === 'register') {
-    if (signedIn) {
-      navigation.navigate('Main', { screen: 'Dashboard', params: { screen: 'Leads' } });
-      return;
-    }
-    navigation.navigate('Register');
-    return;
-  }
-
   if (target.kind === 'login') {
     if (signedIn) {
       navigation.navigate('Main');

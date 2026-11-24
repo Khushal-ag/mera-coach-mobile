@@ -162,20 +162,6 @@ export default function LoginScreen({ navigation }: RootScreenProps<'Login'>) {
           <Text style={styles.forgot}>Forgot Password?</Text>
         </TouchableOpacity>
 
-        <View style={styles.registerRow}>
-          <Text style={styles.registerPrompt}>New here? </Text>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Register')}
-            activeOpacity={PressOpacity.soft}
-            accessibilityRole="button"
-            accessibilityLabel="Create Account"
-            hitSlop={HitSlop.sm}
-            style={styles.linkHit}
-          >
-            <Text style={styles.registerLink}>Create Account</Text>
-          </TouchableOpacity>
-        </View>
-
         <AuthCtaButton
           variant="authPrimary"
           label="Login"
@@ -225,30 +211,8 @@ const styles = StyleSheet.create({
     fontFamily: FontFamily.bold,
     color: Colors.authCtaGradientStart,
   },
-  // A soft white backing keeps the link readable when it sits over the photo on a short phone.
-  registerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
-    minHeight: TouchTarget.min,
-    marginBottom: AuthLayout.buttonGap,
-    paddingHorizontal: Spacing.md,
-    borderRadius: Radius.pill,
-    backgroundColor: 'rgba(255,255,255,0.82)',
-  },
   linkHit: {
     justifyContent: 'center',
     minHeight: TouchTarget.min,
-  },
-  registerPrompt: {
-    fontSize: 13,
-    fontFamily: FontFamily.regular,
-    color: Colors.textLight,
-  },
-  registerLink: {
-    fontSize: 13,
-    fontFamily: FontFamily.bold,
-    color: Colors.authCtaGradientStart,
   },
 });

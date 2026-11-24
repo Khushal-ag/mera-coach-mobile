@@ -25,7 +25,6 @@ const ACTION_BY_TYPE: Record<string, string> = {
   LEAD_PENDING: 'Contact lead',
   CHECKUP_DUE: 'Update health details',
   CLIENT_INCOMPLETE: 'Complete profile',
-  SUBSCRIPTION_EXPIRY: 'Renew plan',
   SUCCESS_STORY: 'Share story',
   PACKAGE_UNPUBLISHED: 'Publish package',
   PACKAGE_NONE: 'Create package',
@@ -36,7 +35,6 @@ const ACTION_BY_TYPE: Record<string, string> = {
 const ACTION_BY_ROUTE: Record<string, string> = {
   leads: 'View leads',
   client: 'Open client',
-  premium: 'Renew plan',
   packages: 'Open packages',
   posts: 'Open posts',
   reviews: 'Read feedback',

@@ -43,10 +43,16 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockNavigate.mockClear();
   resetDialogsForTests();
-  delete process.env.EXPO_PUBLIC_SUBSCRIPTION_REQUIRED;
 });
 
 describe('Add Client with subscriptions off', () => {
+  beforeEach(() => {
+    (getCoachPremiumOffer as jest.Mock).mockResolvedValue({
+      isPaid: false,
+      subscriptionRequired: false,
+    });
+  });
+
   it('opens the wizard below the client limit', async () => {
     (getClientList as jest.Mock).mockResolvedValue(clients(FREE_CLIENT_LIMIT - 1));
     const ref = renderOpener();
@@ -65,12 +71,11 @@ describe('Add Client with subscriptions off', () => {
 });
 
 describe('Add Client with subscriptions on', () => {
-  beforeEach(() => {
-    process.env.EXPO_PUBLIC_SUBSCRIPTION_REQUIRED = 'true';
-  });
-
   it('opens the wizard for a paid coach, however many clients they have', async () => {
-    (getCoachPremiumOffer as jest.Mock).mockResolvedValue({ isPaid: true });
+    (getCoachPremiumOffer as jest.Mock).mockResolvedValue({
+      isPaid: true,
+      subscriptionRequired: true,
+    });
     (getClientList as jest.Mock).mockResolvedValue(clients(FREE_CLIENT_LIMIT + 5));
     const ref = renderOpener();
     await act(async () => ref.open?.());
@@ -78,10 +83,14 @@ describe('Add Client with subscriptions on', () => {
     expect(getClientList).not.toHaveBeenCalled();
   });
 
-  it('sends an unpaid coach to the paywall', async () => {
-    (getCoachPremiumOffer as jest.Mock).mockResolvedValue({ isPaid: false });
+  it('blocks a coach whose plan has ended with a plain message', async () => {
+    (getCoachPremiumOffer as jest.Mock).mockResolvedValue({
+      isPaid: false,
+      subscriptionRequired: true,
+    });
     const ref = renderOpener();
     await act(async () => ref.open?.());
-    expect(mockNavigate).toHaveBeenCalledWith('Premium', undefined);
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(getDialogQueue()[0].title).toBe('Plan ended');
   });
 });

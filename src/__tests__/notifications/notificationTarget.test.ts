@@ -26,7 +26,7 @@ describe('notificationTarget', () => {
     expect(notificationTarget('packages')).toEqual({ tab: 'Packages', screen: 'PackagesHome' });
     expect(notificationTarget('posts')).toEqual({ tab: 'Events', screen: 'EventsHome' });
     expect(notificationTarget('reviews')).toEqual({ tab: 'Profile', screen: 'Reviews' });
-    expect(notificationTarget('premium')).toEqual({ tab: 'Dashboard', screen: 'Premium' });
+    expect(notificationTarget('premium')).toEqual({ tab: 'Dashboard', screen: 'Notifications' });
   });
 
   it('opens the notification list for a route it does not know', () => {

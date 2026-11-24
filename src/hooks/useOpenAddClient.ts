@@ -3,20 +3,23 @@ import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import { getErrorMessage } from '../api/client';
 import { getClientList } from '../api/clientApi';
 import { getCoachPremiumOffer } from '../api/coachApi';
 import { queryKeys } from '../api/queryKeys';
 import { getCurrentCoachCode } from '../auth/session';
-import { FREE_CLIENT_LIMIT, SUPPORT_EMAIL, isSubscriptionRequired } from '../config/appConfig';
+import { FREE_CLIENT_LIMIT, SUPPORT_EMAIL } from '../config/appConfig';
 import type { DashboardStackParamList, NavigationReturnTo } from '../types/navigation';
 import { appAlert } from '../utils/appDialog';
-import { resolveAddClientAccess, subscriptionCheckErrorMessage } from '../utils/premiumOffer';
+import {
+  PLAN_ENDED_MESSAGE,
+  resolveAddClientAccess,
+  subscriptionCheckErrorMessage,
+} from '../utils/premiumOffer';
 
 /**
- * Add Client entries call this. When the subscription hard limit is on, unpaid
- * coaches open the paywall and paid coaches open the wizard. A failed check
- * stays on the current screen. When the limit is off, Add Client opens unless the
+ * Add Client entries call this. The API says whether subscriptions are on. When they are,
+ * coaches whose plan has ended get a plain message and the rest open the wizard. A failed
+ * check stays on the current screen. When they are off, Add Client opens unless the
  * coach already has FREE_CLIENT_LIMIT clients.
  */
 export function useOpenAddClient() {
@@ -33,7 +36,12 @@ export function useOpenAddClient() {
       checkingRef.current = true;
       setCheckingSubscription(true);
       try {
-        if (!isSubscriptionRequired()) {
+        const offer = await queryClient.fetchQuery({
+          queryKey: queryKeys.coachPremium,
+          queryFn: ({ signal }) => getCoachPremiumOffer(signal),
+          staleTime: 0,
+        });
+        if (!offer.subscriptionRequired) {
           const clients = await queryClient.fetchQuery({
             queryKey: queryKeys.clientList(getCurrentCoachCode()),
             queryFn: () => getClientList(),
@@ -51,22 +59,16 @@ export function useOpenAddClient() {
           }
           return;
         }
-        const offer = await queryClient.fetchQuery({
-          queryKey: queryKeys.coachPremium,
-          queryFn: ({ signal }) => getCoachPremiumOffer(signal),
-          staleTime: 0,
-        });
-        if (resolveAddClientAccess(true, offer.isPaid) === 'wizard') {
+        if (resolveAddClientAccess(offer.subscriptionRequired, offer.isPaid) === 'wizard') {
           navigation.navigate('AddClient', params);
         } else {
-          navigation.navigate('Premium', params);
+          appAlert('Plan ended', PLAN_ENDED_MESSAGE, undefined, {
+            tone: 'info',
+            icon: 'time-outline',
+          });
         }
       } catch (err) {
-        setSubscriptionError(
-          isSubscriptionRequired()
-            ? subscriptionCheckErrorMessage(err)
-            : getErrorMessage(err, 'Could not check your clients. Please try again.'),
-        );
+        setSubscriptionError(subscriptionCheckErrorMessage(err));
       } finally {
         checkingRef.current = false;
         setCheckingSubscription(false);

@@ -20,8 +20,6 @@ export type DashboardStackParamList = {
   ClientListHome: undefined;
   ClientDetail: WithReturnTo<{ client?: ClientSummary }> | undefined;
   AddClient: { returnTo?: NavigationReturnTo } | undefined;
-  /** `paid: '1'` from `meracoach://premium?paid=1` after web checkout. */
-  Premium: { returnTo?: NavigationReturnTo; paid?: string } | undefined;
   /** `initialPhaseId` opens the checkup on that section (personal, lifestyle or diet). */
   ClientBmi: WithReturnTo<{ client?: ClientSummary; initialPhaseId?: string }> | undefined;
   ClientBmiReport: WithReturnTo<{ client?: ClientSummary }> | undefined;
@@ -84,7 +82,6 @@ export type RootStackParamList = {
       }
     | undefined;
   Login: undefined;
-  Register: undefined;
   ForgotPassword: undefined;
 };
 

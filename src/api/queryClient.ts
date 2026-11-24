@@ -2,7 +2,6 @@ import { QueryClient, focusManager, onlineManager } from '@tanstack/react-query'
 import { AppState, Platform, type AppStateStatus } from 'react-native';
 import NetInfo from '@react-native-community/netinfo';
 import { ApiError } from './clientErrors';
-import { queryKeys } from './queryKeys';
 
 /** Default list/detail freshness — long enough to avoid tab/app-focus churn. */
 const DEFAULT_STALE_MS = 2 * 60_000;
@@ -49,13 +48,6 @@ export const queryClient = new QueryClient({
 
 function onAppStateChange(status: AppStateStatus): void {
   if (Platform.OS !== 'web') focusManager.setFocused(status === 'active');
-  // After web Pay Now, coaches often switch back without a deep link. Refresh only
-  // subscription caches — not every stale query (see refetchOnWindowFocus: false).
-  if (status === 'active') {
-    void queryClient.invalidateQueries({ queryKey: queryKeys.coachPremium });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.coachPremiumPlans });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.coachPremiumHistory });
-  }
 }
 AppState.addEventListener('change', onAppStateChange);
 

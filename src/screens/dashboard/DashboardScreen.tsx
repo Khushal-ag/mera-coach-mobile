@@ -35,7 +35,6 @@ import { getClientList, getEnquiryLeads, getRecheckupList } from '../../api/clie
 import { getCoachProfile, getCoachProfileFull } from '../../api/coachApi';
 import { queryKeys } from '../../api/queryKeys';
 import { getCurrentCoachCode, getCurrentCoachName } from '../../auth/session';
-import { isSubscriptionRequired } from '../../config/appConfig';
 import { getErrorMessage } from '../../api/client';
 import { refreshControlTheme, useQueriesRefreshControl } from '../../hooks/useRefreshControl';
 import { describeValidity } from '../../utils/validity';
@@ -137,10 +136,10 @@ export default function DashboardScreen({
   const coachName = profileQuery.data?.name || getCurrentCoachName() || 'Coach';
   const coachPhotoUri = resolveCoachPhotoUrl(profileQuery.data ?? profileFullQuery.data ?? {});
   const greeting = greetingFor();
-  // With the subscription limit off, validity gates nothing, so the pill (and its Renew prompt) stays hidden.
-  const validity = isSubscriptionRequired() ? describeValidity(profileQuery.data?.validUpto) : null;
-  // Renewing goes through the Subscription screen, which applies the platform payment rules and confirms the payment.
-  const renew = () => navigation.navigate('Premium');
+  // With subscriptions off, validity gates nothing, so the pill stays hidden.
+  const validity = profileQuery.data?.subscriptionRequired
+    ? describeValidity(profileQuery.data.validUpto)
+    : null;
   const profileCompletion = useMemo(
     () => (profileFullQuery.data ? getProfileCompletion(profileFullQuery.data) : null),
     [profileFullQuery.data],
@@ -301,18 +300,17 @@ export default function DashboardScreen({
           </Text>
           <Text style={styles.heroSub}>Clients, leads, and checkup</Text>
           {validity ? (
-            <TouchableOpacity
+            <View
               style={[
                 styles.validityPill,
                 validity.tone === 'soon' && styles.validityPillSoon,
                 validity.tone === 'expired' && styles.validityPillExpired,
               ]}
-              onPress={validity.tone === 'ok' ? undefined : renew}
-              disabled={validity.tone === 'ok'}
-              accessibilityRole={validity.tone === 'ok' ? 'text' : 'button'}
+              accessible
+              accessibilityRole="text"
               accessibilityLabel={
                 validity.tone === 'expired'
-                  ? `Validity expired on ${validity.dateLabel}. Tap to renew.`
+                  ? `Plan ended on ${validity.dateLabel}`
                   : `Valid till ${validity.dateLabel}`
               }
             >
@@ -324,12 +322,12 @@ export default function DashboardScreen({
                 ]}
               >
                 {validity.tone === 'expired'
-                  ? `Validity expired on ${validity.dateLabel}. Renew`
+                  ? `Plan ended on ${validity.dateLabel}`
                   : validity.tone === 'soon'
-                    ? `Valid till ${validity.dateLabel} (${validity.daysLeft} day${validity.daysLeft === 1 ? '' : 's'} left). Renew`
+                    ? `Valid till ${validity.dateLabel} (${validity.daysLeft} day${validity.daysLeft === 1 ? '' : 's'} left)`
                     : `Valid till ${validity.dateLabel}`}
               </Text>
-            </TouchableOpacity>
+            </View>
           ) : null}
         </Animated.View>
       </View>
@@ -427,11 +425,7 @@ export default function DashboardScreen({
               Add Client
             </Text>
             <Text style={styles.primaryCtaSub} numberOfLines={1}>
-              {checkingSubscription
-                ? isSubscriptionRequired()
-                  ? 'Checking your subscription'
-                  : 'Just a moment'
-                : 'Start a new assessment'}
+              {checkingSubscription ? 'Just a moment' : 'Start a new assessment'}
             </Text>
           </View>
           {checkingSubscription ? (

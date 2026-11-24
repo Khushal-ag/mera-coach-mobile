@@ -25,7 +25,6 @@ import type { DashboardStackScreenProps } from '../../types/navigation';
 const GROUP_HINT: Record<string, string> = {
   LEADS_CLIENTS: 'New leads waiting, client check-ups due, incomplete client profiles',
   BUSINESS: 'Packages, events, gallery and success stories',
-  SUBSCRIPTION: 'Reminders before your plan ends',
   FEEDBACK: 'Feedback received and clients you have not asked yet',
 };
 

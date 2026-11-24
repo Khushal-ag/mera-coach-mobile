@@ -23,8 +23,6 @@ export function notificationTarget(route: string, refCode?: string): Notificatio
             params: { client: { id: code, clientCode: code, name: '' } },
           }
         : { tab: 'Dashboard', screen: 'ClientListHome' };
-    case 'premium':
-      return { tab: 'Dashboard', screen: 'Premium' };
     case 'packages':
       return { tab: 'Packages', screen: 'PackagesHome' };
     case 'posts':

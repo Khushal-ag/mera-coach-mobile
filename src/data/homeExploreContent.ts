@@ -7,7 +7,6 @@ export type ExploreFeatureTarget =
   | { kind: 'packages' }
   | { kind: 'leads' }
   | { kind: 'profile' }
-  | { kind: 'register' }
   | { kind: 'login' };
 
 interface ExploreFeature {
@@ -59,7 +58,7 @@ export const EXPLORE_FEATURES: ExploreFeature[] = [
     icon: 'person-add-outline',
     color: Colors.cardIconBlue,
     bg: Colors.cardTintBlue,
-    target: { kind: 'register' },
+    target: { kind: 'leads' },
   },
   {
     label: 'WhatsApp Leads',

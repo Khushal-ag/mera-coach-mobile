@@ -14,7 +14,7 @@ import { queryClient } from './src/api/queryClient';
 import { fontMap } from './src/constants/fonts';
 import { Colors } from './src/constants/theme';
 import type { RootStackParamList } from './src/types/navigation';
-import { APP_SCHEME, subscribePaidReturnDeepLinks } from './src/utils/appDeepLink';
+import { APP_SCHEME } from './src/utils/appDeepLink';
 import './src/utils/capFontScale';
 import { configureNotificationHandler } from './src/notifications/pushRegistration';
 
@@ -31,7 +31,6 @@ const linking: LinkingOptions<RootStackParamList> = {
       CoachList: 'coach-list',
       CoachPublicProfile: 'coach-profile',
       Login: 'login',
-      Register: 'register',
       Main: {
         screens: {
           Dashboard: {
@@ -43,7 +42,6 @@ const linking: LinkingOptions<RootStackParamList> = {
               ClientListHome: 'clients',
               ClientDetail: 'client-detail',
               AddClient: 'add-client',
-              Premium: 'premium',
               ClientBmi: 'client-bmi',
               ClientBmiReport: 'client-bmi-report',
               ClientDietPlan: 'client-diet-plan',
@@ -93,8 +91,6 @@ export default function App() {
       void SplashScreen.hideAsync();
     }
   }, [fontsReady]);
-
-  useEffect(() => subscribePaidReturnDeepLinks(), []);
 
   if (!fontsReady) {
     return null;

@@ -25,12 +25,6 @@ export const NOTIFICATION_CHANNELS: readonly NotificationChannel[] = [
     priority: 'high',
   },
   {
-    id: 'subscription',
-    name: 'Subscription',
-    description: 'Reminders before your plan ends',
-    priority: 'high',
-  },
-  {
     id: 'business',
     name: 'Business setup',
     description: 'Gentle nudges about packages, events, gallery and success stories',

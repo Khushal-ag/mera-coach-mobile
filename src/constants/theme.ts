@@ -51,7 +51,6 @@ export const Colors = {
   onDarkMuted: 'rgba(255,255,255,0.7)',
   onDarkCaption: 'rgba(255,255,255,0.75)',
   onDarkSoft: 'rgba(255,255,255,0.55)',
-  onDarkBright: 'rgba(255,255,255,0.85)',
   onDarkNearWhite: 'rgba(255,255,255,0.92)',
   /** Soft white fill for MPIN keypad keys on mint. */
   onDarkWash: 'rgba(255,255,255,0.72)',
@@ -62,7 +61,6 @@ export const Colors = {
   mpinKeyBg: '#ECF7F7',
   lightboxScrim: 'rgba(0,0,0,0.92)',
   /** Mint tone for “mera” on dark green — matches client outline wordmark. */
-  brandMeraOnDark: '#a8c4b4',
   /** Orange for “coach” wordmark on dark backgrounds. */
   brandCoach: '#f47f1e',
   /** Public explore / BMI form canvas (Figma off-white). */
@@ -80,7 +78,6 @@ export const Colors = {
   /** Wave header gradient top (sampled from wave-header.png). */
   headerGradientTop: '#14766A',
   /** Wave header gradient bottom (PNG art; also fallback). */
-  headerGradientBottom: '#004B3E',
   /** Auth primary CTA colors. */
   authCtaGradientStart: '#15886F',
   authCtaGradientEnd: '#026455',

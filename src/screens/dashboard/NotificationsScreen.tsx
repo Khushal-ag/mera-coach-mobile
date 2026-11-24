@@ -65,12 +65,6 @@ const GROUP_STYLE: Record<string, { icon: IoniconName; color: string; tint: stri
       tint: Colors.primaryLight,
       ink: Colors.primaryDark,
     },
-    SUBSCRIPTION: {
-      icon: 'ribbon',
-      color: Colors.accent,
-      tint: Colors.accentLight,
-      ink: Colors.accentDark,
-    },
     FEEDBACK: {
       icon: 'chatbubble-ellipses',
       color: Colors.addClientBanner,

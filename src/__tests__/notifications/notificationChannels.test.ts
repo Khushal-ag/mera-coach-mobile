@@ -2,7 +2,7 @@ import { NOTIFICATION_CHANNELS } from '../../notifications/notificationChannels'
 
 // The API sends the lower-case group code as the channel id. If these drift apart, alerts fall back
 // to the generic channel and the coach loses the per-type settings.
-const API_GROUPS = ['LEADS_CLIENTS', 'BUSINESS', 'SUBSCRIPTION', 'FEEDBACK'];
+const API_GROUPS = ['LEADS_CLIENTS', 'BUSINESS', 'FEEDBACK'];
 
 describe('notification channels', () => {
   it('has one channel for every group the API sends', () => {
