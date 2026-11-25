@@ -35,7 +35,8 @@ export default function AddClientScreen({
       .fetchQuery({
         queryKey: queryKeys.coachPremium,
         queryFn: ({ signal }) => getCoachPremiumOffer(signal),
-        staleTime: 0,
+        // The Add Client button fetched this a moment ago, so reuse it instead of asking the API again.
+        staleTime: 60_000,
       })
       .then(offer => {
         if (!live) return;

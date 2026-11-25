@@ -19,9 +19,7 @@ interface StoredMpin {
 type Listener = () => void;
 const listeners = new Set<Listener>();
 
-let initialized = false;
 let configured = false;
-let setupDeferred = false;
 let lastLoginId: string | null = null;
 /** In-memory only: cleared when the JS process restarts (cold start). */
 let unlockedThisSession = false;
@@ -35,20 +33,8 @@ export function subscribeToMpinState(listener: Listener): () => void {
   return () => listeners.delete(listener);
 }
 
-export function isMpinInitialized(): boolean {
-  return initialized;
-}
-
 export function isMpinConfigured(): boolean {
   return configured;
-}
-
-export function isMpinSetupDeferred(): boolean {
-  return setupDeferred;
-}
-
-export function isMpinUnlocked(): boolean {
-  return unlockedThisSession;
 }
 
 export function getLastLoginId(): string | null {
@@ -80,26 +66,21 @@ async function readStoredMpin(): Promise<StoredMpin | null> {
 }
 
 export async function restoreMpinState(): Promise<void> {
-  const [stored, loginId, deferredRaw] = await Promise.all([
+  const [stored, loginId] = await Promise.all([
     readStoredMpin(),
     secureStorage.getItem(LOGIN_ID_KEY),
-    secureStorage.getItem(DEFERRED_KEY),
   ]);
   configured = stored != null;
   lastLoginId = loginId?.trim() || stored?.loginId || null;
-  setupDeferred = deferredRaw === '1';
   // Cold start always requires unlock when an MPIN exists.
   unlockedThisSession = false;
-  initialized = true;
   notify();
 }
 
 /** Fail closed after a broken SecureStore restore so splash cannot hang forever. */
 export function markMpinRestoreFailed(): void {
   configured = false;
-  setupDeferred = false;
   unlockedThisSession = false;
-  initialized = true;
   notify();
 }
 
@@ -153,7 +134,6 @@ export async function setMpin(mpin: string, loginId?: string): Promise<void> {
   await secureStorage.deleteItem(DEFERRED_KEY);
   await secureStorage.deleteItem(ATTEMPTS_KEY);
   configured = true;
-  setupDeferred = false;
   lastLoginId = owner;
   unlockedThisSession = true;
   notify();
@@ -196,16 +176,8 @@ export async function attemptMpin(mpin: string): Promise<MpinAttempt> {
   return { status: 'wrong', remaining: MAX_MPIN_ATTEMPTS - failed };
 }
 
-export async function deferMpinSetup(): Promise<void> {
-  await secureStorage.setItem(DEFERRED_KEY, '1');
-  setupDeferred = true;
-  unlockedThisSession = true;
-  notify();
-}
-
 export async function clearMpinSetupDeferred(): Promise<void> {
   await secureStorage.deleteItem(DEFERRED_KEY);
-  setupDeferred = false;
   notify();
 }
 
