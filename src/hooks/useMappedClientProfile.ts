@@ -25,7 +25,7 @@ export function useMappedClientProfile(detailQuery: UseQueryResult<RawClientDeta
   });
 
   // Wait for coach to settle so the food-master key does not flip (undefined → real country).
-  const country = coachQuery.data?.country || 'India';
+  const country = coachQuery.data?.country || 'IN';
   const cuisine = detailQuery.data?.regionalCuisine ?? '';
 
   const foodMasterQuery = useQuery({

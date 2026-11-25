@@ -64,9 +64,9 @@ export default function DietPairStep({ form, update, slotIds }: DietPairStepProp
     queryKey: queryKeys.coachProfile,
     queryFn: getCoachProfile,
   });
-  const country = coachProfileQuery.data?.country || 'India';
+  const country = coachProfileQuery.data?.country || 'IN';
 
-  // Wait for coach so food-master key does not flip (default India → real country).
+  // Wait for coach so food-master key does not flip (default IN → real country).
   const foodMasterQuery = useQuery({
     queryKey: queryKeys.foodMaster(country, form.regionalCuisine),
     queryFn: () => getFoodMaster(country, form.regionalCuisine),
